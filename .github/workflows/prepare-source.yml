@@ -1,0 +1,35 @@
+name: Prepare iDroid source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract source
+        run: |
+          mkdir -p /tmp/idroid-source
+          unzip -q iDroid-RADV-Xclipse-github-source.zip -d /tmp/idroid-source
+          test -f /tmp/idroid-source/.github/workflows/apk.yml
+          cp -a /tmp/idroid-source/. .
+          rm -f iDroid-RADV-Xclipse-github-source.zip
+
+      - name: Commit source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Prepare iDroid RADV-Xclipse source"
+          git push
+
+      - name: Start APK build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run APK --ref main
