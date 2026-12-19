@@ -1,3 +1,4 @@
+
 name: Prepare iDroid source
 
 on:
@@ -5,13 +6,14 @@ on:
 
 permissions:
   contents: write
-  actions: write
 
 jobs:
   prepare:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Extract source
         run: |
@@ -28,8 +30,3 @@ jobs:
           git add -A
           git commit -m "Prepare iDroid RADV-Xclipse source"
           git push
-
-      - name: Start APK build
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run APK --ref main
