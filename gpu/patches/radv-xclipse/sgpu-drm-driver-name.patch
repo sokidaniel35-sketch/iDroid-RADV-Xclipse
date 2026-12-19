@@ -1,0 +1,14 @@
+--- a/src/amd/vulkan/radv_physical_device.c
++++ b/src/amd/vulkan/radv_physical_device.c
+@@ -3026,7 +3026,10 @@
+                        "Could not get the kernel driver version for device %s: %m", path);
+    }
+ 
+-   if (!strcmp(version->name, "amdgpu")) {
++   /* Samsung's sgpu DRM driver exposes the AMDGPU-compatible ABI used by this
++    * Xclipse port. Treat it as the AMDGPU winsys device; actual ioctl support
++    * still depends on the device kernel and firmware. */
++   if (!strcmp(version->name, "amdgpu") || !strcmp(version->name, "sgpu")) {
+       drm_device_type = RADV_DRM_DEVICE_AMDGPU;
+ #ifdef HAVE_AMDGPU_VIRTIO
+       if (debug_get_bool_option("AMD_FORCE_VPIPE", false)) {
