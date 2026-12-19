@@ -1,4 +1,3 @@
-
 name: Prepare iDroid source
 
 on:
@@ -23,10 +22,11 @@ jobs:
           cp -a /tmp/idroid-source/. .
           rm -f iDroid-RADV-Xclipse-github-source.zip
 
-      - name: Commit source
+      - name: Commit source without workflow files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add -A -- . ':!.github/workflows/*'
+          git diff --cached --quiet && echo "Nothing to commit" && exit 0
           git commit -m "Prepare iDroid RADV-Xclipse source"
           git push
