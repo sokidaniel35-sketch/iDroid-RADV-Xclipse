@@ -1,0 +1,60 @@
+
+name: Build iDroid APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: |
+          sdkmanager "platforms;android-37" \
+            "build-tools;37.0.0" \
+            "ndk;29.0.14206865"
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/fwprep/go.mod
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build zip
+
+      - name: Build ikernel
+        run: scripts/build.sh
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+          ANDROID_NDK: ${{ env.ANDROID_HOME }}/ndk/29.0.14206865
+
+      - name: Build APK
+        run: scripts/build-apk.sh
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+          ANDROID_NDK: ${{ env.ANDROID_HOME }}/ndk/29.0.14206865
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: iDroid-APK
+          path: build/apk/idroid.apk
+          if-no-files-found: error
