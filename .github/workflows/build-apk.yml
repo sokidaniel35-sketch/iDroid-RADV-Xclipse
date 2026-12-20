@@ -59,7 +59,7 @@ jobs:
         env:
           RVG_COMMITTED_METALLIBS: "1"
         run: |
-          scripts/build-gpu.sh lib bundle host
+          scripts/build-gpu.sh lib host
 
 
       - name: Build RADV-Xclipse
