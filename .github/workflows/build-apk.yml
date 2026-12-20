@@ -45,7 +45,7 @@ jobs:
 
       - name: Install build tools
         run: |
-          brew install cmake ninja pkg-config
+          brew install cmake ninja pkg-config meson
 
       - name: Download GPU sources
         run: |
