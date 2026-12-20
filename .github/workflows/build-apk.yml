@@ -52,8 +52,7 @@ jobs:
         run: |
           cd work/src/reims-vgpu
           rustup target add aarch64-linux-android
-
-            - name: Build GPU library, bundle and host
+                - name: Build GPU library, bundle and host
         env:
           RVG_COMMITTED_METALLIBS: "1"
         run: |
