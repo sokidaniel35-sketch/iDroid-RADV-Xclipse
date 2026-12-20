@@ -48,10 +48,17 @@ jobs:
         run: |
           scripts/gpu-sources.sh reims-vgpu metal2vulkan libadrenotools
 
-      - name: Set up Android Rust target
+            - name: Set up Android Rust target
         run: |
           cd work/src/reims-vgpu
-                    rustup target add aarch64-linux-android
+          rustup target add aarch64-linux-android
+
+      - name: Build GPU library, bundle and host
+        env:
+          RVG_COMMITTED_METALLIBS: "1"
+        run: |
+          scripts/build-gpu.sh lib bundle host
+      
 
       - name: Build GPU library, bundle and host
         env:
