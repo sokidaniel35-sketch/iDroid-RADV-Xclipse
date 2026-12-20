@@ -1,5 +1,4 @@
-
-name: Build iDroid APK
+name: Build iDroid APK with RADV-Xclipse
 
 on:
   workflow_dispatch:
@@ -9,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: macos-14
 
     steps:
       - name: Checkout source
@@ -30,31 +29,53 @@ jobs:
             "build-tools;37.0.0" \
             "ndk;29.0.14206865"
 
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
           go-version-file: tools/fwprep/go.mod
 
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
       - name: Install build tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake ninja-build zip
+          brew install cmake ninja pkg-config
 
-      - name: Build ikernel
-        run: scripts/build.sh
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
-          ANDROID_NDK: ${{ env.ANDROID_HOME }}/ndk/29.0.14206865
+      - name: Download GPU sources
+        run: |
+          scripts/gpu-sources.sh reims-vgpu metal2vulkan libadrenotools
+
+      - name: Set up Android Rust target
+        run: |
+          cd work/src/reims-vgpu
+          rustup target add aarch64-linux-android
+
+      - name: Build GPU library, bundle and host
+        run: |
+          scripts/build-gpu.sh lib bundle host
+
+      - name: Build RADV-Xclipse
+        run: |
+          scripts/build-gpu.sh radv
+
+      - name: Build iDroid kernel
+        run: |
+          scripts/build.sh
 
       - name: Build APK
-        run: scripts/build-apk.sh
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
-          ANDROID_NDK: ${{ env.ANDROID_HOME }}/ndk/29.0.14206865
+        run: |
+          scripts/build-apk.sh
+
+      - name: Verify RADV-Xclipse in APK
+        run: |
+          unzip -l build/apk/idroid.apk | grep -E \
+            'libvulkan_radeon.so|libidroid_vulkan.so'
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: iDroid-APK
+          name: iDroid-RADV-Xclipse
           path: build/apk/idroid.apk
           if-no-files-found: error
