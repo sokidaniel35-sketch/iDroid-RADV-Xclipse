@@ -25,7 +25,7 @@ jobs:
 
       - name: Install Android SDK components
         run: |
-          sdkmanager "platforms;android-37" \
+          sdkmanager "platforms;android-37.0" \
             "build-tools;37.0.0" \
             "ndk;29.0.14206865"
 
