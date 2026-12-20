@@ -40,13 +40,15 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
 
+      
       - name: Install build tools
         run: |
           brew install cmake ninja pkg-config
 
-                  - name: Download GPU sources
+      - name: Download GPU sources
         run: |
           scripts/gpu-sources.sh reims-vgpu metal2vulkan libadrenotools
+
 
       - name: Set up Android Rust target
         run: |
