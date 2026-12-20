@@ -222,8 +222,17 @@ build_bundle() {
     done
     wait
     sort "$OBJ/status.txt" | grep FAIL || true
-    echo "compiled: $(grep -c '^ok' "$OBJ/status.txt") ok, $(grep -c '^FAIL' "$OBJ/status.txt" || true) failed (logs in $OBJ)"
-    ! grep -q '^FAIL' "$OBJ/status.txt" || exit 1
+
+if grep -q '^FAIL' "$OBJ/status.txt"; then
+    first=$(grep '^FAIL' "$OBJ/status.txt" | head -n 1 | awk '{print $2}')
+    echo "First compiler diagnostics ($first):"
+    if ! grep -n -m 20 ' error: ' "$OBJ/$first.log"; then
+        tail -n 60 "$OBJ/$first.log"
+    fi
+fi
+
+echo "compiled: $(grep -c '^ok' "$OBJ/status.txt") ok, $(grep -c '^FAIL' "$OBJ/status.txt" || true) failed (logs in $OBJ)"
+! grep -q '^FAIL' "$OBJ/status.txt" || exit 1
 
     # IOGPU, private (no SDK has it): the device class's superclass is a link-time
     # dependency, bound two-level so dyld loads IOGPU with the bundle; compat's stub names it.
