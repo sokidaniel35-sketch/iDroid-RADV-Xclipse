@@ -371,7 +371,19 @@ build_radv_xclipse() {
     [ -s "$SRC/dist/vulkan.radeon.so" ] || { echo "RADV-Xclipse build produced no Vulkan library" >&2; return 1; }
     cp "$SRC/dist/vulkan.radeon.so" "$GPU_OUT/driver/libvulkan_radeon.so"
 }
-
+build_radv() {
+    local D=$GPU_OUT/driver SRC=$GPU_SRC/radv-xclipse-1.9.5
+    build_shim
+    rm -f "$D/libvulkan_freedreno.so" "$D/libvulkan_panfrost.so"
+    build_radv_xclipse
+    {
+        echo "== RADV-Xclipse (Samsung Xclipse port of Mesa RADV)"
+        cat "$SRC/android/NOTICE.txt"
+        echo
+        shim_notices
+    } > "$D/LICENSES.txt"
+    echo "built $D (RADV-Xclipse only)"
+}
 build_driver() {
     local D=$GPU_OUT/driver
     build_shim
@@ -528,8 +540,9 @@ for part in "$@"; do
         bundle) build_bundle ;;
         host) build_host ;;
         record) build_record ;;
-        driver) build_driver ;;
-        shim) build_shim ;;
+    driver) build_driver ;;
+radv) build_radv ;;
+shim) build_shim ;;
         *) echo "build-gpu.sh: no part '$part' (lib, bundle, host, record, driver, shim)" >&2; exit 2 ;;
     esac
 done
